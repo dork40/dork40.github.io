@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # curl -sL dork40.github.io/lectern | bash    (installs the latest lectern, runs again to update)
-set -e
+# Installs through dork40's pacman repo (github.com/dork40/arch-repo): pacman checks the package
+# against the repo database (and its signature once signing is on) and shows you what it installs.
+set -euo pipefail
 command -v pacman >/dev/null || { echo "Arch-based systems only: see https://github.com/dork40/lectern"; exit 1; }
-url=$(curl -fsSL https://api.github.com/repos/dork40/lectern/releases/latest | grep -o 'https://[^"]*\.pkg\.tar\.zst' | head -1)
-f=$(mktemp -d)/${url##*/}
-curl -fsSL -o "$f" "$url" && sudo pacman -U --needed --noconfirm "$f"
+curl -fsSL https://raw.githubusercontent.com/dork40/arch-repo/main/setup.sh | bash
+# (pacman asks before installing; it reads the answer from the keyboard, not from this piped script)
+sudo pacman -S --needed lectern </dev/tty
